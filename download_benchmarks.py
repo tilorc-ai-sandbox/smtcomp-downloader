@@ -237,15 +237,15 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
             if user_agent:
                 req.add_header("User-Agent", user_agent)
             
-            with opener.open(req) as response:
-                total_size = response.headers.get('Content-Length')
-                if total_size:
-                    total_size = int(total_size)
+            try:
+                with opener.open(req) as response:
+                    total_size = response.headers.get('Content-Length')
+                    if total_size:
+                        total_size = int(total_size)
+                        
+                    downloaded = 0
+                    block_size = 1024 * 64 # 64 KB
                     
-                downloaded = 0
-                block_size = 1024 * 64 # 64 KB
-                
-                try:
                     while True:
                         chunk = response.read(block_size)
                         if not chunk:
@@ -258,9 +258,9 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
                             if downloaded % (block_size * 20) == 0 or downloaded == total_size:
                                 print(f"\rStreaming progress: {downloaded}/{total_size} bytes ({percent:.1f}%)", end="", flush=True)
                     print() # Newline after progress
-                except (BrokenPipeError, ConnectionResetError, OSError, ValueError) as write_err:
-                    print() # Newline after progress
-                    log(f"Stream writing stopped (tar may have finished early): {write_err}")
+            except (BrokenPipeError, ConnectionResetError, OSError, ValueError) as write_err:
+                print() # Newline after progress
+                log(f"Stream writing stopped (tar may have finished early): {write_err}")
                 
             try:
                 tar_proc.stdin.close()
