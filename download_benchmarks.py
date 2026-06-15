@@ -258,7 +258,7 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
                             if downloaded % (block_size * 20) == 0 or downloaded == total_size:
                                 print(f"\rStreaming progress: {downloaded}/{total_size} bytes ({percent:.1f}%)", end="", flush=True)
                     print() # Newline after progress
-                except (BrokenPipeError, ConnectionResetError, OSError) as write_err:
+                except (BrokenPipeError, ConnectionResetError, OSError, ValueError) as write_err:
                     print() # Newline after progress
                     log(f"Stream writing stopped (tar may have finished early): {write_err}")
                 
