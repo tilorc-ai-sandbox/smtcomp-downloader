@@ -46,7 +46,8 @@ def build_opener(proxy_url=None):
 def fetch_url(url, opener, user_agent, delay=1.0, retries=3):
     """Fetch URL contents with retries, delay, and User-Agent header."""
     req = urllib.request.Request(url)
-    req.add_header("User-Agent", user_agent)
+    if user_agent:
+        req.add_header("User-Agent", user_agent)
     
     for attempt in range(1, retries + 1):
         if delay > 0:
@@ -64,7 +65,8 @@ def fetch_url(url, opener, user_agent, delay=1.0, retries=3):
 def download_file_to_path(url, dest_path, opener, user_agent, delay=1.0, retries=3):
     """Download a URL to a specific file path with retries, delay, and progress monitoring."""
     req = urllib.request.Request(url)
-    req.add_header("User-Agent", user_agent)
+    if user_agent:
+        req.add_header("User-Agent", user_agent)
     
     for attempt in range(1, retries + 1):
         if delay > 0:
@@ -232,7 +234,8 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
             )
             
             req = urllib.request.Request(url)
-            req.add_header("User-Agent", user_agent)
+            if user_agent:
+                req.add_header("User-Agent", user_agent)
             
             with opener.open(req) as response:
                 total_size = response.headers.get('Content-Length')
@@ -295,7 +298,7 @@ def main():
     parser.add_argument("--proxy", help="Optional HTTP/HTTPS proxy URL (e.g. http://127.0.0.1:8080)")
     parser.add_argument("--delay", type=float, default=1.0, help="Delay in seconds between HTTP requests (default: 1.0)")
     parser.add_argument("--limit", type=int, help="Limit the number of files downloaded per logic group (useful for testing)")
-    parser.add_argument("--user-agent", default="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/115.0.0.0 Safari/537.36", help="Custom User-Agent header")
+    parser.add_argument("--user-agent", default=None, help="Custom User-Agent header (default: None, letting urllib use its default)")
     
     args = parser.parse_args()
     
