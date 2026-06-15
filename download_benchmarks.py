@@ -266,6 +266,7 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
                 tar_proc.stdin.close()
             except Exception:
                 pass
+            tar_proc.stdin = None
             stdout, stderr = tar_proc.communicate()
             
             # Verify extracted files
@@ -288,6 +289,8 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
                 log(f"Tar execution completed but no files were extracted. Stderr: {stderr.decode('utf-8', errors='ignore')}")
                 
         except Exception as e:
+            import traceback
+            traceback.print_exc()
             log(f"Error during stream extraction: {e}")
             if tar_proc and tar_proc.poll() is None:
                 tar_proc.terminate()
