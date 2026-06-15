@@ -245,20 +245,27 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
                 downloaded = 0
                 block_size = 1024 * 64 # 64 KB
                 
-                while True:
-                    chunk = response.read(block_size)
-                    if not chunk:
-                        break
-                    tar_proc.stdin.write(chunk)
-                    downloaded += len(chunk)
-                    
-                    if total_size:
-                        percent = (downloaded / total_size) * 100
-                        if downloaded % (block_size * 20) == 0 or downloaded == total_size:
-                            print(f"\rStreaming progress: {downloaded}/{total_size} bytes ({percent:.1f}%)", end="", flush=True)
-                print() # Newline after progress
+                try:
+                    while True:
+                        chunk = response.read(block_size)
+                        if not chunk:
+                            break
+                        tar_proc.stdin.write(chunk)
+                        downloaded += len(chunk)
+                        
+                        if total_size:
+                            percent = (downloaded / total_size) * 100
+                            if downloaded % (block_size * 20) == 0 or downloaded == total_size:
+                                print(f"\rStreaming progress: {downloaded}/{total_size} bytes ({percent:.1f}%)", end="", flush=True)
+                    print() # Newline after progress
+                except (BrokenPipeError, ConnectionResetError, OSError) as write_err:
+                    print() # Newline after progress
+                    log(f"Stream writing stopped (tar may have finished early): {write_err}")
                 
-            tar_proc.stdin.close()
+            try:
+                tar_proc.stdin.close()
+            except Exception:
+                pass
             stdout, stderr = tar_proc.communicate()
             
             # Verify extracted files
