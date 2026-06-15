@@ -1,0 +1,27 @@
+# Ignore downloaded benchmark folders
+benchmarks/
+data/
+temp/
+
+# Ignore benchmark files
+*.smt2
+*.smt
+
+# Ignore compressed archives
+*.tar
+*.tar.xz
+*.tar.gz
+*.tar.zst
+*.zst
+
+# Ignore Python cache and runtime files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+
+# Ignore system/IDE files
+.DS_Store
+.vscode/
+.idea/
