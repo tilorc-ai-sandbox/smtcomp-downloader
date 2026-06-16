@@ -301,6 +301,19 @@ def extract_group_benchmarks(dest_dir, btype, logic, paths, limit, opener, user_
     if not success:
         log(f"ERROR: Failed to extract benchmarks for {btype}/{logic} after {retries} attempts.")
 
+def download_paper(dest_dir, opener, user_agent, delay=1.0):
+    """Download the SMT 2025 competition paper PDF to the destination directory."""
+    url = "https://schurr.io/pubs/smt2025.pdf"
+    dest_path = os.path.join(dest_dir, "smt2025.pdf")
+    if os.path.exists(dest_path) and os.path.getsize(dest_path) > 0:
+        log(f"SMT 2025 paper already present at {dest_path}. Skipping.")
+        return
+    try:
+        download_file_to_path(url, dest_path, opener, user_agent, delay=delay)
+        log(f"SMT 2025 paper saved to {dest_path}")
+    except Exception as e:
+        log(f"Warning: Could not download SMT 2025 paper: {e}")
+
 def main():
     parser = argparse.ArgumentParser(description="SMT-COMP Benchmark Downloader")
     parser.add_argument("--year", required=True, choices=["2014", "2020"], help="SMT-COMP Competition Year")
@@ -356,7 +369,11 @@ def main():
             user_agent=args.user_agent,
             delay=args.delay
         )
-        
+
+    # 4. Download the SMT 2025 competition paper
+    log("Downloading SMT 2025 competition paper...")
+    download_paper(dest_dir, opener, args.user_agent, args.delay)
+
     log("SMT-COMP Benchmark Downloader execution finished.")
 
 if __name__ == "__main__":
